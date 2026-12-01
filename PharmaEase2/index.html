@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PharmaEase | Drug Store Management System</title>
+  <link rel="stylesheet" href="PharmaEase2.css">
+</head>
+
+<body>
+
+  <!-- LOGIN / SIGN UP -->
+  <section id="authView" class="auth">
+    <div class="card auth-card">
+      <h1>💊 PharmaEase</h1>
+      <p class="muted">A Simple and Efficient Drug Store Management System</p>
+
+      <div class="tabs">
+        <button id="tabLogin" class="active">Log In</button>
+        <button id="tabSignup">Sign Up</button>
+      </div>
+
+      <form id="loginForm">
+        <label>Username <input id="loginUser" required></label>
+        <label>Password <input id="loginPass" type="password" required></label>
+        <button class="btn">Log In</button>
+      </form>
+
+      <form id="signupForm" hidden>
+        <label>Full Name <input id="suName" required></label>
+        <label>Username <input id="suUser" required minlength="3"></label>
+        <label>Password <input id="suPass" type="password" required minlength="6"></label>
+        <label>Confirm Password <input id="suPass2" type="password" required></label>
+        <button class="btn">Create Account</button>
+      </form>
+
+      <p id="authMsg" class="msg"></p>
+    </div>
+  </section>
+
+  <!-- MAIN APP -->
+  <div id="appView" hidden>
+    <header class="topbar">
+      <strong>💊 PharmaEase</strong>
+      <nav id="nav">
+        <button data-page="home" class="active">Home</button>
+        <button data-page="orders">New Order</button>
+        <button data-page="products">Products</button>
+        <button data-page="history">Order History</button>
+        <button data-page="about">About</button>
+      </nav>
+      <span><span id="who"></span> <button id="logoutBtn" class="btn small danger">Log Out</button></span>
+    </header>
+
+    <main>
+
+      <!-- HOME PAGE -->
+      <section id="page-home" class="page">
+        <div class="card hero">
+          <h1 id="welcomeHeading">Welcome to PharmaEase</h1>
+          <p class="muted">Fast, organized, and reliable pharmacy transactions and inventory management.</p>
+          <div class="hero-actions">
+            <button class="btn" onclick="showPage('orders')">🛒 Start New Order</button>
+            <button class="btn secondary admin-only" onclick="showPage('products')">📦 Manage Inventory</button>
+            <button class="btn secondary admin-only" onclick="showPage('history')">📊 View Sales</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="card stat-card">
+            <span class="muted">Available Medicines</span>
+            <p class="total" id="statAvailable">0</p>
+          </div>
+          <div class="card stat-card admin-only">
+            <span class="muted">Low / Out of Stock</span>
+            <p class="total" id="statLowStock" style="color: var(--amber);">0</p>
+          </div>
+          <div class="card stat-card admin-only">
+            <span class="muted">Total Completed Orders</span>
+            <p class="total" id="statOrders">0</p>
+          </div>
+          <div class="card stat-card admin-only">
+            <span class="muted">Total Revenue</span>
+            <p class="total" id="statRevenue">₱0.00</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Featured Medicines & Essentials</h2>
+          <p class="muted" style="margin-top: -8px; margin-bottom: 16px;">Click any available item to add it to a new order.</p>
+          <div id="homeCatalog" class="catalog-grid"></div>
+        </div>
+      </section>
+
+      <!-- NEW ORDER -->
+      <section id="page-orders" class="page" hidden>
+        <div class="grid">
+          <div class="card">
+            <h2>Create Customer Order</h2>
+            <label>Product <select id="orderProduct"></select></label>
+            <div id="orderPreview" class="order-preview"></div>
+            <label>Quantity <input id="orderQty" type="number" min="1" value="1"></label>
+            <button id="addToCart" class="btn">Add to Order</button>
+            <p id="orderMsg" class="msg"></p>
+          </div>
+
+          <div class="card">
+            <h2>Order Summary</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Price</th>
+                  <th>Qty</th>
+                  <th>Subtotal</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="cartBody"></tbody>
+            </table>
+            <p class="total">Total: <span id="cartTotal">₱0.00</span></p>
+
+            <label>Customer Payment (₱) <input id="payment" type="number" min="0" step="0.01"></label>
+            <p>Change: <strong id="change">₱0.00</strong></p>
+            <button id="payBtn" class="btn">Process Payment</button>
+            <button id="clearCart" class="btn small danger">Clear Order</button>
+            <p id="payMsg" class="msg"></p>
+          </div>
+        </div>
+
+        <div id="receipt" class="card receipt" hidden></div>
+      </section>
+
+      <!-- PRODUCTS -->
+      <section id="page-products" class="page" hidden>
+        <div class="grid">
+          <div class="card">
+            <h2>Add Product</h2>
+            <form id="productForm">
+              <label>Product Name <input id="pName" required></label>
+              <label>Price (₱) <input id="pPrice" type="number" min="0.01" step="0.01" required></label>
+              <label>Stock Quantity <input id="pStock" type="number" min="0" value="0" required></label>
+              <label>Photo (optional) <input id="pImage" type="file" accept="image/*"></label>
+              <button class="btn">Add Product</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Available Products</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Photo</th>
+                  <th>Product</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="productBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ORDER HISTORY + SALES -->
+      <section id="page-history" class="page" hidden>
+        <div class="card">
+          <h2>Total Sales</h2>
+          <p class="total" id="totalSales">₱0.00</p>
+          <p class="muted" id="orderCount"></p>
+        </div>
+        <div class="card">
+          <h2>Order History</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Paid</th>
+                <th>Change</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ABOUT / SYSTEM ANALYSIS -->
+      <section id="page-about" class="page" hidden>
+        <div class="card doc">
+          <h2>PharmaEase: A Simple and Efficient Drug Store Management System</h2>
+          <p class="muted">A System Analysis and Design Project</p>
+          <p><strong>Submitted by:</strong> Idanan, Carl Emmanuel D. — TechPro ICT 12 Patriotism<br>
+            <strong>Submitted to:</strong> Teacher Janice S. Selibio — Programming
+          </p>
+
+          <h3>Introduction</h3>
+          <p>A drug store handles many activities every day, including managing products, receiving customer orders,
+            calculating prices, processing payments, and monitoring sales. When these are performed manually, errors and
+            delays may occur.</p>
+          <p>PharmaEase is a proposed computerized system designed to make common drug store transactions easier,
+            faster, and more organized. It allows staff to manage products, create customer orders, calculate totals,
+            process payments, display receipts, and review previous transactions.</p>
+          <p>This project is a simple working prototype using HTML, CSS, JavaScript, and local storage. An SQL database
+            is not required.</p>
+
+          <h3>Problem Statement</h3>
+          <p>The drug store uses manual methods to manage products and customer transactions. Product information,
+            orders, payments, and sales may be recorded using notebooks, papers, or manual calculations. This can result
+            in:</p>
+          <ol>
+            <li>Incorrect calculation of order totals</li>
+            <li>Incorrect calculation of customer change</li>
+            <li>Slow processing of customer orders</li>
+            <li>Difficulty managing product information</li>
+            <li>Difficulty reviewing previous orders</li>
+            <li>Difficulty monitoring total sales</li>
+            <li>Possible loss or damage of handwritten records</li>
+            <li>Repetitive manual work for staff</li>
+          </ol>
+
+          <h3>Proposed Solution</h3>
+          <p>Develop a drug store management system that computerizes the basic transaction process. The system allows
+            staff to:</p>
+          <ul>
+            <li>Manage products and view prices</li>
+            <li>Create customer orders and enter product quantities</li>
+            <li>Calculate subtotals and total orders</li>
+            <li>Enter customer payment and calculate change</li>
+            <li>Display an order summary or receipt</li>
+            <li>View order history and monitor total sales</li>
+          </ul>
+
+          <h3>Objectives</h3>
+          <p><strong>General Objective:</strong> To develop a simple Drug Store Management System that helps staff
+            manage products, customer orders, payments, and sales in an organized and efficient manner.</p>
+          <p><strong>Specific Objectives:</strong></p>
+          <ol>
+            <li>Display available products and their prices</li>
+            <li>Add and manage products</li>
+            <li>Record customer orders</li>
+            <li>Allow multiple products in one transaction</li>
+            <li>Calculate product subtotals automatically</li>
+            <li>Calculate the total amount of an order</li>
+            <li>Record customer payment</li>
+            <li>Calculate customer change automatically</li>
+            <li>Display an order summary or receipt</li>
+            <li>Store completed transactions in the browser</li>
+            <li>Display order history</li>
+            <li>Calculate and display total sales</li>
+            <li>Reduce errors caused by manual calculations</li>
+          </ol>
+
+          <h3>Users</h3>
+          <p><strong>Drug Store Staff / Cashier</strong> (primary user): add, view, and delete products; create orders;
+            enter quantities; calculate totals; process payments; calculate change; view receipts and order history;
+            monitor sales.</p>
+          <p><strong>Customer</strong> (recipient of the service): views available products, selects products, specifies
+            quantities, reviews the order, makes payment, and receives an order summary or receipt.</p>
+
+          <h3>Scope</h3>
+          <ul>
+            <li><strong>Product Management:</strong> add, view, delete products, set product prices, monitor and restock
+              product stock</li>
+            <li><strong>Order Management:</strong> select products, enter quantities, add multiple products, calculate
+              subtotals and total order amount</li>
+            <li><strong>Payment Management:</strong> enter payment, check if payment is sufficient, calculate change,
+              display payment information</li>
+            <li><strong>Order History:</strong> view completed transactions, review previous orders</li>
+            <li><strong>Sales:</strong> record completed transactions, calculate accumulated sales, display total sales
+            </li>
+          </ul>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Hidden file input used by the "Photo" button in the products table -->
+  <input type="file" id="changeImage" accept="image/*" hidden>
+
+  <script src="PharmaEase2.js"></script>
+</body>
+
+</html>
